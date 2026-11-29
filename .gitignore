@@ -1,21 +1,29 @@
 # Python virtual environments
+rag_env/
 .venv/
 venv/
 env/
-rag_env/
 
 # Python cache
 __pycache__/
 *.pyc
-
-# Jupyter Notebook
 .ipynb_checkpoints/
 
-# Environment variables
+# Local databases
+vector_store/
+student_memory.db*
+*.sqlite3
+
+# Google OAuth credentials
+credentials.json
+token.json
+client_secret*.json
 .env
 
-# VS Code
-.vscode/
+# Model checkpoints
+*.safetensors
+*.gguf
 
-# Hugging Face cache
+# Temporary files
+*.zip
 .cache/

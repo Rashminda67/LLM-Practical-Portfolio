@@ -1,109 +1,105 @@
 # Lab 01 – Sentiment Analysis Using Traditional Machine Learning
 
-**Module:** PUSL 3205 – Large Language Models and Generative AI
+**Module:** PUSL 3205 – Large Language Models and Generative AI  
+**Environment:** Python, VS Code and Jupyter Notebook  
+**Task:** Binary sentiment classification using conventional NLP and machine learning
 
 ## 1. Objective
 
-The objective of this laboratory session is to develop practical knowledge of basic Natural Language Processing techniques and traditional machine learning approaches for sentiment classification.
+Develop an end-to-end text classification workflow that converts unstructured reviews into numerical features and predicts positive or negative sentiment. The practical establishes a baseline for understanding language processing before progressing to neural language models.
 
-## 2. Tools and Technologies
+## 2. Dataset and technologies
 
-- Python
-- Visual Studio Code
-- Jupyter Notebook
-- Pandas and NumPy
-- Scikit-learn
-- Matplotlib and Seaborn
-- GitHub
+The [UCI Sentiment Labelled Sentences dataset](https://archive.ics.uci.edu/dataset/331/sentiment+labelled+sentences) contains short labelled reviews from three domains. The supplied files are `amazon_cells_labelled.txt`, `imdb_labelled.txt` and `yelp_labelled.txt`. Each record contains a sentence and a binary label: `0` represents negative sentiment and `1` represents positive sentiment. The implementation adds a `source` column to preserve the origin of each record. The original dataset is designed to contain 1,000 labelled sentences per source; the actual loaded row count depends on parsing and cleaning.
 
-## 3. Dataset
+| Technology | Purpose |
+|---|---|
+| Pandas, NumPy | Loading, cleaning and manipulating data |
+| Regular expressions | Text normalization |
+| Scikit-learn | Feature extraction, classification and evaluation |
+| Matplotlib, Seaborn | Exploratory analysis and result visualization |
+| VS Code, Jupyter | Reproducible development and experimentation |
 
-The UCI Sentiment Labelled Sentences dataset contains 3,000 labelled sentences collected from Amazon, IMDb and Yelp.
+## 3. Tasks and implementation
 
-The dataset includes two sentiment classes:
+### 3.1 Load and preprocess the dataset
 
-- 0 – Negative
-- 1 – Positive
+Read the three tab-separated files with the columns `sentence` and `label`, add the source field, and concatenate the resulting DataFrames. Preserve the original sentence for comparison and create a cleaned-text column. Convert text to lowercase, replace unnecessary punctuation and characters, and normalize repeated whitespace. Avoid discarding sentiment-bearing negation such as `not`.
 
-Dataset source: https://archive.ics.uci.edu/dataset/331/sentiment%2Blabelled%2Bsentences
+```python
+import re
 
-## 4. Tasks and Implementation
+def clean_text(text):
+    text = str(text).lower()
+    text = re.sub(r"[^a-z0-9\s]", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+```
 
-### 4.1 Dataset Loading
+This representative preprocessing function illustrates the workflow. For example, `Great service!!!` becomes `great service`. The example is explanatory rather than an executed prediction.
 
-The three datasets were loaded using Pandas and combined into a single DataFrame.
+### 3.2 Exploratory data analysis
 
-### 4.2 Text Preprocessing
+Inspect the class distribution, source distribution, positive and negative examples, and frequent words using word counts. Compare original and cleaned reviews to check that useful sentiment signals remain. Visualizations of class balance and frequent words help identify domain-specific vocabulary and possible imbalances.
 
-Text preprocessing involved converting sentences to lowercase, removing punctuation and unnecessary characters, removing extra whitespace and creating a clean-text column.
+### 3.3 Split and vectorize the text
 
-Repeated cleaned sentences were excluded before model training to reduce the risk of data leakage.
+Use a reproducible train/test split with a fixed random seed (`42` in the supplied script). Fit `CountVectorizer` on training text only and transform the test text with the same vocabulary. Bag of Words (BoW) represents a document by token counts without retaining full word order. TF-IDF is a related weighting method that reduces the influence of very common words; the explicit Lab 01 task is BoW classification.
 
-### 4.3 Exploratory Data Analysis
+### 3.4 Train and compare models
 
-Positive and negative sentences were examined using sentiment distribution charts, word-frequency analysis and review-length visualizations.
+Logistic Regression predicts binary sentiment using a linear decision function. Linear SVM (`LinearSVC`) learns a separating boundary in sparse text-feature space. Both are appropriate baselines for high-dimensional text representations. The models are trained on the same training partition and evaluated on the same held-out partition to make comparison meaningful.
 
-### 4.4 Dataset Splitting
+```mermaid
+flowchart LR
+    A[Labelled reviews] --> B[Clean text]
+    B --> C[Train and test split]
+    C --> D[Bag of Words]
+    D --> E[Logistic Regression and Linear SVM]
+    E --> F[Held-out evaluation]
+    F --> G[New sentence predictions]
+```
 
-The dataset was divided into 80% training data and 20% testing data using stratified sampling and a random state of 42.
+## 4. Results and evidence
 
-### 4.5 Feature Extraction
+The data loading workflow and model evaluation code are documented in the notebook/script. The available evidence does not include verified executed accuracy, precision, recall or F1 values. Accordingly, this report explains the comparison without presenting fabricated scores.
 
-Bag of Words and TF-IDF were implemented to convert text into numerical features.
+| Metric | Interpretation |
+|---|---|
+| Accuracy | Correct predictions divided by total predictions |
+| Precision | True positives divided by predicted positives |
+| Recall | True positives divided by actual positives |
+| F1-score | Harmonic mean of precision and recall |
+| Confusion matrix | Counts true negatives, false positives, false negatives and true positives |
 
-### 4.6 Model Training
+Reference examples for the new-sentence test include `The product works perfectly` (positive) and `The service was disappointing` (negative). These are intended semantic labels, not recorded classifier outputs. Ambiguous or sarcastic sentences such as `Great, another broken device` illustrate the limits of a word-count model.
 
-Logistic Regression and Support Vector Machine models were trained using both feature extraction methods.
+Implementation evidence is organized under `notebooks/`, the Python script and the `results/` and `screenshots/` directories when generated. The workflow exports model-comparison and new-sentence prediction results; the executed output files are the appropriate source for numerical metrics.
 
-## 5. Results and Evaluation
+## 5. Observations and reflection
 
-The models were evaluated using accuracy, precision, recall and F1-score.
+The practical demonstrates that a traditional classifier cannot consume raw language directly: text normalization and numerical representation are essential. BoW can learn useful associations between words and sentiment, but it loses context and word order, making negation, ambiguity and sarcasm difficult. The choice of vectorizer and preprocessing affects what the classifier can learn. Comparing multiple models using identical partitions and metrics is more informative than relying on accuracy alone.
 
-| Model | Accuracy | Precision | Recall | F1-score |
-|---|---|---|---|---|
-| BoW + Logistic Regression | TBD | TBD | TBD | TBD |
-| BoW + SVM | TBD | TBD | TBD | TBD |
-| TF-IDF + Logistic Regression | TBD | TBD | TBD | TBD |
-| TF-IDF + SVM | TBD | TBD | TBD | TBD |
+During development, the text-cleaning function and column naming caused execution errors. Resolving the undefined `clean_text` function and checking DataFrame column names reinforced the importance of executing preprocessing steps in sequence and inspecting the data schema. A fixed random seed improves repeatability, and fitting the vectorizer only on training data avoids test-set leakage.
 
-Highest-performing model on the test set: [Insert model name and actual F1-score]
+## 6. Learning outcomes
 
-## 6. Supporting Evidence
+- Load and combine labelled text datasets while preserving source information.
+- Perform text normalization and exploratory text analysis.
+- Convert text into sparse BoW features and understand TF-IDF weighting.
+- Train Logistic Regression and Linear SVM sentiment classifiers.
+- Interpret classification metrics and confusion matrices.
+- Recognize the limitations of traditional text representations and the importance of reproducible evaluation.
 
-- [Jupyter Notebook](notebooks/lab01_sentiment.ipynb)
-- [Sentiment Distribution](results/sentiment_distribution.png)
-- [Frequent Words](results/frequent_words.png)
-- [Positive Words](results/positive_words.png)
-- [Negative Words](results/negative_words.png)
-- [Logistic Regression Confusion Matrix](results/lr_confusion_matrix.png)
-- [SVM Confusion Matrix](results/svm_confusion_matrix.png)
-- [Model Comparison](results/model_comparison.png)
-- [Evaluation Results](results/model_comparison.csv)
-- [New Sentence Predictions](results/new_sentence_predictions.csv)
+## 7. Conclusion
 
-## 7. Observations and Reflection
+Lab 01 established a foundation in practical NLP through the complete supervised-learning pipeline of loading, preprocessing, vectorization, training and evaluation. The use of linear classifiers demonstrates how conventional machine learning can solve a binary text-classification problem with relatively modest computational requirements. Its limitations in understanding context motivate the use of more expressive representations and Transformer-based models in subsequent laboratories. Numerical performance is not asserted without the corresponding executed evaluation artifacts.
 
-Explain the actual differences observed between positive and negative reviews.
+## References
 
-Compare the performance of Bag of Words and TF-IDF using the measured results.
+- PUSL 3205 Lab Sheet 1 – Sentiment Analysis Using Traditional Machine Learning.
+- [UCI Sentiment Labelled Sentences](https://archive.ics.uci.edu/dataset/331/sentiment+labelled+sentences)
+- [Scikit-learn text feature extraction](https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction)
+- [Scikit-learn model evaluation](https://scikit-learn.org/stable/modules/model_evaluation.html)
 
-Discuss incorrect predictions and any challenges encountered during implementation.
-
-Traditional machine learning approaches have limitations when interpreting sarcasm, mixed sentiments, contextual meaning and neutral sentences.
-
-## 8. Learning Outcomes
-
-Through this laboratory session, I developed practical knowledge of:
-
-- Loading and preparing labelled text datasets.
-- Performing basic NLP preprocessing techniques.
-- Exploring text data using visualizations.
-- Creating Bag of Words and TF-IDF representations.
-- Training Logistic Regression and SVM classifiers.
-- Evaluating classification models using standard performance metrics.
-- Predicting sentiment for previously unseen sentences.
-- Identifying limitations through error analysis.
-
-## 9. Conclusion
-
-[Summarize the actual experimental findings and explain how the laboratory activity helped develop your understanding of NLP and machine learning.]
+---
+[Return to portfolio](../README.md) · [Final reflection](../Final-Reflection.md)

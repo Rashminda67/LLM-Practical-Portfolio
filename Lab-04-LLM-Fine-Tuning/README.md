@@ -132,17 +132,11 @@ pricing, warranty, repairs, delivery and discounts.
 
 ## 11. Observations and Reflection
 
-The model was fine-tuned using a small domain-specific
-dataset. Its responses were compared with the original
-model using identical questions.
 
-[Discuss actual changes in answer correctness.]
 
-[Discuss performance on unseen questions.]
+Fine-tuning differs from prompting because it changes the model's behavior through training rather than merely supplying an instruction at inference time. The small business dataset illustrates how a domain can be represented by supervised examples, but limited data may lead to overfitting, memorization or incorrect answers to unfamiliar requests. Holding out questions and comparing the original model with the adapted model are necessary to distinguish learning from simple repetition.
 
-[Describe challenges encountered during fine-tuning.]
-
-[Discuss incorrect or hallucinated answers.]
+Development encountered dependency and runtime problems involving transformers, huggingface-hub, bitsandbytes and GPU detection. These challenges highlighted the importance of compatible package versions, selecting the correct notebook kernel and checking accelerator availability before loading a quantized model. LoRA provides a simpler fallback when 4-bit quantization is unavailable. A successful installation does not establish successful training, and a fluent response does not prove factual accuracy.
 
 ## 12. Learning Outcomes
 
@@ -172,7 +166,7 @@ model using identical questions.
 
 ## 15. Conclusion
 
-[Summarize the actual results and learning experience.]
+Lab 04 demonstrates the methodology for adapting a pretrained LLM to a specific customer-support task using parameter-efficient supervised fine-tuning. The TechZone scenario links model adaptation with practical domain consistency, and the reported Sunday-opening response illustrates one correct example. Reliable conclusions about overall improvement require the complete matched evaluation. The exercise also highlights why changing domain facts may be better addressed using retrieval, which is investigated in Lab 05, rather than repeatedly retraining the model.
 
 ## 16. References
 

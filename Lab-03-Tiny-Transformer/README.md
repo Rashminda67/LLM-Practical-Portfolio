@@ -1,240 +1,125 @@
 # Lab 03 – Developing a Tiny Transformer Language Model
 
-**Module:** PUSL 3205 – Large Language Models and Generative AI
+**Module:** PUSL 3205 – Large Language Models and Generative AI  
+**Implementation:** Character-level causal Transformer with training, evaluation, generation and model-setting experiments.
 
-## 1. Objective
+## Objective
 
-The objective of this laboratory session is to develop a small Transformer-based language model from scratch using the TinyStories dataset.
+Develop a small character-level causal Transformer from scratch to learn next-token prediction, evaluate its performance, generate stories, and examine how model settings affect results.
 
-This practical explores character-level tokenization, positional embeddings, masked multi-head self-attention, feed-forward networks, residual connections, layer normalization, next-token prediction, language model evaluation and text generation.
+## Tools and dataset
 
-## 2. Tools and Technologies
+Python 3.11/3.12, PyTorch, Hugging Face Datasets, Jupyter, Pandas, Matplotlib and optional Gradio. Dataset: [roneneldan/TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories). The notebook streams 500 training and 100 validation stories from the official splits by default. Exact training/validation duplicate stories are excluded from validation. The vocabulary is fitted only on training stories.
 
-- Python
-- Visual Studio Code
-- Jupyter Notebook
-- PyTorch
-- Hugging Face Datasets
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Gradio
-- GitHub
+## Setup (Windows CMD)
 
-## 3. Dataset
+From this lab folder:
 
-The roneneldan/TinyStories dataset from Hugging Face contains short stories written using relatively simple vocabulary.
+```cmd
+py -3.12 -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+code .
+```
 
-A small subset was selected using streaming mode to reduce computational and storage requirements.
+If Python 3.12 is not installed, use Python 3.11 or the existing compatible environment. In VS Code install the Microsoft Python and Jupyter extensions. Open `notebooks/lab03_tiny_transformer.ipynb`, select the `.venv` kernel, and run the cells in order. Internet is required for the first dataset access. CUDA is used if PyTorch detects a compatible GPU; CPU also works. For GPU installation, follow the official PyTorch installation selector if needed.
 
-| Dataset | Number of Stories |
-|---|---:|
-| Training | 500 |
-| Validation | 100 |
-| Total | 600 |
+## Tasks and implementation
 
-Dataset source: https://huggingface.co/datasets/roneneldan/TinyStories
-
-## 4. Tasks and Implementation
-
-### 4.1 Dataset Loading and Exploration
-
-The TinyStories dataset was loaded using Hugging Face Datasets. Sample stories were displayed, and their character counts, word counts and length distributions were analyzed.
-
-### 4.2 Text Preprocessing and Tokenization
-
-Character-level tokenization was implemented by creating a vocabulary from the training dataset.
-
-Encoding and decoding functions were developed to convert text into numerical token IDs and reconstruct text from those IDs.
-
-Punctuation, capitalization and whitespace were preserved to support natural text generation.
-
-### 4.3 Training Data Preparation
-
-Input and target sequences were created using randomly sampled text segments.
-
-The target sequences were shifted by one character to support autoregressive next-token prediction.
-
-### 4.4 Transformer Architecture
-
-The decoder-only Transformer architecture consists of:
-
-- Token embeddings
-- Positional embeddings
-- Masked multi-head self-attention
-- Feed-forward networks
-- Residual connections
-- Layer normalization
-- Dropout
-- Linear language model head
-
-### 4.5 Model Configuration
-
-| Hyperparameter | Value |
-|---|---:|
-| Context Length | 64 |
-| Batch Size | 16 |
-| Embedding Dimension | 64 |
-| Attention Heads | 4 |
-| Transformer Layers | 2 |
-| Dropout | 0.1 |
-| Learning Rate | 0.0003 |
-| Epochs | 3 |
-| Steps per Epoch | 100 |
-| Optimizer | AdamW |
-| Loss Function | Cross-Entropy |
-
-Update this table if different settings were used during training.
-
-### 4.6 Model Training
-
-The model was trained from scratch using next-token prediction.
-
-The training process involved forward propagation, cross-entropy loss calculation, backpropagation, gradient clipping and parameter optimization using AdamW.
-
-Training and validation losses were recorded across epochs.
-
-### 4.7 Model Evaluation
-
-The model was evaluated using validation loss and perplexity.
-
-| Metric | Result |
+| Lab task | Implementation |
 |---|---|
-| Total Parameters | TBD |
-| Training Loss | TBD |
-| Validation Loss | TBD |
-| Validation Perplexity | TBD |
+| 1. Load dataset | Stream independent subsets, display sample stories and plot lengths |
+| 2. Preprocess text | Character vocabulary with UNK/EOS; preserve punctuation and case |
+| 3. Prepare training data | Contiguous input windows and next-character shifted targets |
+| 4. Build architecture | Token/position embeddings, masked multi-head attention, feed-forward layers, residuals and normalization |
+| 5. Initialize model | Random initialization, cross-entropy and AdamW |
+| 6. Train model | Forward pass, backpropagation, gradient clipping and optimizer updates |
+| 7. Monitor training | Training and validation loss per fixed-step epoch, CSV and chart |
+| 8. Evaluate | Sampled validation cross-entropy and character-level perplexity |
+| 9. Generate stories | Autoregressive top-k and temperature sampling |
+| 10. Experiment | Compare layers, attention heads and training epochs with controlled settings |
+| 11. Save model | Save weights, configuration and vocabulary; reload and verify generation |
+| Optional | Local Gradio story continuation interface |
 
-Perplexity was calculated by applying the exponential function to the validation cross-entropy loss.
+### Architecture
 
-### 4.8 Story Generation
+```mermaid
+flowchart TD
+    A[Character token IDs] --> B[Token and position embeddings]
+    B --> C[Pre-normalization and causal multi-head attention]
+    C --> D[Residual addition]
+    D --> E[Pre-normalization and GELU feed-forward network]
+    E --> F[Residual addition]
+    F --> G[Repeat Transformer blocks]
+    G --> H[Final normalization and vocabulary projection]
+    H --> I[Next-token logits]
+```
 
-The trained model was used to generate stories from starting prompts.
+Baseline: 64-token context, 64-dimensional embeddings, 4 attention heads, 2 Transformer blocks, dropout 0.1, batch size 16, learning rate 0.0003, 3 epochs of 100 sampled batches. These are chosen educational defaults rather than lab-specified values. A fixed-step epoch is not a full pass over the corpus.
 
-Example prompts:
+## Results and supporting evidence
 
-- Once upon a time
-- One day, a little boy
-- There was a little girl
-- The little dog
-- In a beautiful forest
+The notebook implements the following controlled experiment configurations. The available notebook copy does not contain recorded numerical training outputs; therefore no loss or perplexity values are attributed to a run.
 
-Temperature and top-k sampling were used to control the randomness and diversity of generated text.
+| Experiment | Layers | Heads | Epochs | Comparison purpose |
+|---|---:|---:|---:|---|
+| Baseline | 2 | 4 | 3 | Reference configuration |
+| 1 layer | 1 | 4 | 3 | Effect of depth |
+| 2 heads | 2 | 2 | 3 | Effect of attention-head count |
+| Fewer epochs | 2 | 4 | 2 | Effect of training duration |
 
-**Generated story:**
+Perplexity is exp(mean cross-entropy) on fixed sampled validation windows. It is character-level and should only be compared with runs using the same vocabulary and validation setup.
 
-[Insert an actual generated story from the notebook.]
+The notebook is designed to export the following reproducible evidence to `results/`:
 
-### 4.9 Hyperparameter Experiments
+- `story_lengths.png`, `story_lengths.csv`
+- `training_history.csv`, `loss_curves.png`
+- `evaluation.csv`
+- `generated_stories.csv`
+- `experiments.csv`, `experiment_comparison.png` and variant histories
 
-Different Transformer configurations were investigated to understand the effects of model architecture and training duration.
+Notebook: [lab03_tiny_transformer.ipynb](notebooks/lab03_tiny_transformer.ipynb). Architecture and utilities: [model.py](model.py).
 
-| Experiment | Layers | Heads | Epochs | Validation Loss | Perplexity |
-|---|---:|---:|---:|---|---|
-| Baseline | 2 | 4 | 3 | TBD | TBD |
-| Fewer Layers | 1 | 4 | 3 | TBD | TBD |
-| Fewer Heads | 2 | 2 | 3 | TBD | TBD |
-| Fewer Epochs | 2 | 4 | 2 | TBD | TBD |
+The notebook and `model.py` provide implementation evidence. Exported charts, checkpoints and screenshots constitute execution evidence when present in the local repository.
 
-Best validation-performing configuration: [Insert actual result.]
+## Performance improvement mechanisms
 
-### 4.10 Model Saving and Loading
+Causal masking prevents future-token information from leaking into predictions. Scaled multi-head attention lets the model combine information from earlier positions. Residual connections and pre-layer normalization help optimization and gradient flow. GELU enables nonlinear feature transformations. Dropout and AdamW weight decay can reduce overfitting. Gradient clipping limits extreme updates. More layers, more training data or longer training can increase learning capacity, but may require additional resources and do not guarantee better validation results. Temperature and top-k adjust sampling diversity without changing the learned model or validation loss.
 
-The trained model parameters, model configuration, training settings and tokenizer vocabulary were saved as a PyTorch checkpoint.
+## Observations and reflection
 
-The checkpoint was reloaded to verify that the model could generate text without retraining.
+Character-level tokenization keeps the vocabulary small and avoids needing a pretrained tokenizer, but sequences are longer and the model must learn spelling and word boundaries. TinyStories provides short narrative examples with repeated language patterns, making it useful for exploring autoregressive generation on a small scale.
 
-### 4.11 Gradio Interface
+Training cross-entropy measures next-character prediction error, while validation loss estimates generalization to unseen stories. A decrease in training loss alone is not enough to establish improvement: validation loss, perplexity and generated samples must be considered together. A deeper model can represent more complex patterns, but greater depth or more epochs may increase runtime or overfitting. Changing the number of heads changes the attention decomposition; the effect must be assessed under a consistent evaluation protocol.
 
-An optional Gradio chat-style interface was developed to allow users to enter story prompts and receive generated text from the trained Transformer.
+The reported checkpoint-saving issue (`NameError: model is not defined`) illustrates the importance of executing initialization and training cells before saving the model and keeping the notebook kernel state consistent. Hardware constraints also motivated the use of small experimental configurations. The available material does not establish which variant achieved the best numerical score.
 
-## 5. Results and Supporting Evidence
+A small character-level model trained for a few hundred updates may generate misspelled or incoherent text. It is not a pretrained or instruction-following chatbot.
 
-- [Jupyter Notebook](notebooks/lab03_tiny_transformer.ipynb)
-- [Story Length Distribution](results/story_length_distribution.png)
-- [Training History](results/training_history.csv)
-- [Training and Validation Loss](results/loss_curves.png)
-- [Perplexity Curve](results/perplexity_curve.png)
-- [Model Evaluation](results/evaluation.csv)
-- [Generated Stories](results/generated_stories.csv)
-- [Temperature Experiments](results/temperature_experiments.csv)
-- [Experiment Results](results/experiments.csv)
-- [Experiment Comparison](results/experiment_comparison.png)
-- [Experiment Perplexity](results/experiment_perplexity.png)
-- [Trained Model](models/tiny_transformer.pt)
-- [Screenshots](screenshots/)
+## Learning outcomes
 
-## 6. Performance Improvement Mechanisms
+The practical connects character tokenization, shifted next-token targets, causal masking, multi-head attention, cross-entropy optimization, validation perplexity, autoregressive sampling, controlled experiments and checkpoint persistence into a single language-model workflow.
 
-The Transformer implements several mechanisms to improve learning and generation performance.
+## Optional Gradio interface
 
-Multi-head attention enables the model to capture different contextual relationships. Residual connections improve gradient flow, while layer normalization supports stable training.
+After training and saving `models/tiny_transformer.pt`, run:
 
-Dropout helps reduce overfitting, and gradient clipping controls excessively large gradients. AdamW is used to optimize model parameters.
+```cmd
+python app.py
+```
 
-Temperature and top-k sampling control the diversity of generated text.
+Open the local URL printed in the terminal and enter a story opening such as `Once upon a time`. The interface continues the supplied text; previous chat history is not used as context.
 
-## 7. Observations and Reflection
+## Conclusion
 
-[Discuss the actual training and validation loss trends.]
+This laboratory established an end-to-end implementation of a small causal language model, from TinyStories preprocessing to next-token training, evaluation, generation and checkpointing. The experiment design makes it possible to compare depth, attention-head count and training duration without confusing these changes with tokenization differences. The central lesson is that generation quality must be interpreted alongside validation metrics and computational cost. The small training configuration is educational rather than competitive with pretrained LLMs; no numerical ranking of experiments is asserted because the executed result files were not available for this documentation revision.
 
-[Explain which experimental model performed better and provide supporting numerical results.]
+## References
 
-[Compare generated stories and discuss repetition, spelling mistakes, sentence structure and coherence.]
+- [TinyStories dataset](https://huggingface.co/datasets/roneneldan/TinyStories)
+- [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
+- [PyTorch documentation](https://pytorch.org/docs/stable/index.html)
 
-[Describe any challenges encountered during implementation and training.]
-
-## 8. Limitations
-
-- Limited training dataset size.
-- Limited computational resources.
-- Short context length.
-- Character-level tokenization.
-- Potential repetition and grammatical errors.
-- Limited understanding of long-range dependencies.
-
-## 9. Learning Outcomes
-
-Through this laboratory session, I developed practical knowledge of:
-
-- Loading datasets from Hugging Face.
-- Implementing character-level tokenization.
-- Preparing next-token prediction sequences.
-- Understanding Transformer architecture.
-- Implementing masked multi-head self-attention.
-- Training a language model using PyTorch.
-- Evaluating language models using loss and perplexity.
-- Generating text using autoregressive sampling.
-- Conducting hyperparameter experiments.
-- Saving and reloading trained models.
-- Developing an interactive Gradio interface.
-
-## 10. Future Improvements
-
-- Increase the training dataset size.
-- Train the model for additional epochs.
-- Increase the embedding dimension and context length.
-- Implement subword tokenization.
-- Experiment with learning rate scheduling.
-- Explore more advanced Transformer architectures.
-
-## 11. Conclusion
-
-## 11. Conclusion
-
-This practical provided hands-on experience in developing a Tiny Transformer language model from scratch using PyTorch. Through the implementation, I gained a better understanding of character-level tokenisation, embeddings, positional encoding, self-attention, Transformer architecture, and autoregressive text generation.
-
-The experiments allowed me to investigate how different hyperparameter settings affect training loss, validation loss, perplexity, computational time, and generated text quality. Evaluating these metrics helped me understand the relationship between model complexity, predictive performance, and computational requirements.
-
-Developing this Tiny Transformer improved my understanding of the fundamental principles behind modern Large Language Models (LLMs). It also highlighted the importance of training data, model architecture, hyperparameter optimisation, and computational resources.
-
-Although a small Transformer has limited language generation capabilities compared to large pretrained models, this practical established a strong foundation for understanding more advanced language models. Future improvements could include increasing the training duration, expanding the dataset, optimising hyperparameters, and using GPU acceleration to improve training efficiency and model performance.
-
-## 12. References
-
-- TinyStories Dataset: https://huggingface.co/datasets/roneneldan/TinyStories
-- PyTorch Documentation: https://pytorch.org/docs/stable/
-- Hugging Face Datasets: https://huggingface.co/docs/datasets/
-- Attention Is All You Need: https://arxiv.org/abs/1706.03762
-- Gradio Documentation: https://www.gradio.app/docs
+---
+[Return to portfolio](../README.md) · [Final reflection](../Final-Reflection.md)
