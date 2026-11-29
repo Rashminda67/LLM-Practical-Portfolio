@@ -27,3 +27,9 @@ client_secret*.json
 # Temporary files
 *.zip
 .cache/
+
+# Local uploaded documents
+Lab-05-RAG-Architecture/uploads/
+
+# Temporary workspace files
+Lab-06-Tool-Using-Agent/workspace/tmp*.txt
